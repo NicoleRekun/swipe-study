@@ -1,0 +1,8 @@
+tests/shots/
+shots/
+__pycache__/
+*.pyc
+doc.json
+cards.json
+reads.json
+.claude/

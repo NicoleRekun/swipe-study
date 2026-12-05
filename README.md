@@ -2,6 +2,13 @@
 
 A study app for entry-level data analyst and AI analyst interviews in Toronto. It combines swipeable quiz cards with a full textbook: Python, SQL, statistics, machine learning, GenAI, Power BI and DAX, industry terms and career prep.
 
+Try it in your browser:
+
+- v2: https://nicolerekun.github.io/swipe-study/
+- v1: https://nicolerekun.github.io/swipe-study/v1/
+
+Progress is saved in your own browser only.
+
 ## What it does
 
 - **Today:** a 5-slot review box (spaced repetition). Cards you get right move up a slot and come back later (1 day up to 16 days). Cards you miss drop to slot 1. Also shows a daily goal, a streak, where to keep reading, and your weakest sections.
@@ -52,3 +59,6 @@ python tools/build_book.py doc.json cards.json reads.json book.js
 
 - `v1.0`: the original swipe feed of quiz cards and reads.
 - `v2.0`: the remake that adds the review box and the interactive textbook.
+- `v2.1`: layout fixes for code on cards and the session row on phones.
+
+The `v1/` folder holds an unchanged copy of v1.0 so both versions can be opened online.

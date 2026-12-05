@@ -73,7 +73,8 @@ main{flex:1;position:relative;overflow:hidden}
 .slot b{font:700 26px/1 Literata,Georgia,serif}
 .slot span{font-size:13px;color:var(--mute);line-height:1.25}
 .slot .div{width:100%;min-height:30px;padding:2px 4px;line-height:1.2;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--desk);color:var(--on);border-radius:6px 6px 0 0}
-.start{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.start{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.start>div:first-child{flex:1 1 260px}
 .start .big{font:700 clamp(40px,6vw,60px)/1 Literata,Georgia,serif}
 .side{display:grid;gap:16px;align-content:start}
 .panel{padding:18px 20px;display:grid;gap:12px}
@@ -99,6 +100,7 @@ main{flex:1;position:relative;overflow:hidden}
 .card .head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 -22px;padding:14px 22px 12px;border-bottom:2px solid var(--margin);background:var(--paper);position:sticky;top:0;z-index:1}
 .card .head .k{font-size:14px;color:var(--mute);font-weight:700}
 .card .head .box-n{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.card>*{flex-shrink:0}
 .card h2{font-size:clamp(21px,2.4vw,26px);line-height:1.25}
 .opts{display:grid;gap:8px}
 .opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:52px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-weight:700;line-height:1.35}

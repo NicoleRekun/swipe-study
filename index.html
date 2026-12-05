@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6c5ce7">
+<title>Swipe Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, bite-sized; a study buddy, not a textbook.
+   IDEA: a stack of pastel index cards dealt one per screen, like a social feed.
+   PICTURE: the card itself, full screen, with a soft colour tab per topic.
+   COLOUR and TYPE: lavender mist ground, white cards, violet #6c5ce7 lead, mint for right/save, pastel topic chips; Nunito.
+   LAYOUT: violet top bar with four tabs, full-height snap feeds, thumb-reach buttons. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ff,#1a1726);--card:light-dark(#ffffff,#262236);--ink:light-dark(#2d2a3e,#f1eefb);--mute:light-dark(#67627d,#b1abc8);--line:light-dark(#e4def6,#3b3552);--pri:#6c5ce7;--pri-ink:light-dark(#5544d6,#b3a9ff);--soft:light-dark(#efecff,#302a48);--ok:#2bb684;--okbg:light-dark(#d5f7e9,#1f4a3c);--bad:light-dark(#c2452a,#ff9a83);--badbg:light-dark(#ffe6df,#4a2a26);--codebg:light-dark(#f7f5fd,#1f1b2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #ffb547;outline-offset:2px}
+.bar{display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) max(10px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));background:var(--pri);color:#fff}
+.brand{font-weight:900;font-size:19px;margin-right:auto;display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;position:relative;display:inline-block;flex:none}
+.brand i::before,.brand i::after{content:"";position:absolute;width:15px;height:19px;border-radius:4px}
+.brand i::before{left:0;top:2px;background:#ffd36e;transform:rotate(-10deg)}
+.brand i::after{left:6px;top:0;background:#7ee0b8;transform:rotate(8deg)}
+.tabs{display:flex;gap:2px}
+.tab{background:none;border:0;min-height:44px;padding:0 12px;border-radius:22px;font-weight:800;font-size:15px;color:#fff;opacity:.85}
+.tab[aria-selected=true]{background:#fff;color:#4b3cc9;opacity:1}
+main{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow-y:auto}
+.view[hidden]{display:none}
+.feed{scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.feed::-webkit-scrollbar{display:none}
+.slot{height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;padding:14px max(14px,env(safe-area-inset-left)) calc(14px + env(safe-area-inset-bottom))}
+.card{position:relative;width:min(100%,540px);max-height:100%;overflow-y:auto;background:var(--card);border-radius:26px;padding:22px 20px 16px;box-shadow:0 2px 0 var(--line),0 20px 44px -26px rgba(76,58,180,.45);touch-action:pan-y;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;gap:14px;will-change:transform;border-top:8px solid var(--cc,var(--pri))}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{background:var(--chip);color:var(--ink);font-weight:800;font-size:13px;padding:4px 12px;border-radius:99px}
+.kind{font-size:14px;color:var(--mute);font-weight:700}
+h2{font-size:clamp(22px,5.8vw,27px);line-height:1.2;margin:0;font-weight:900;letter-spacing:-.01em;text-wrap:balance}
+pre{margin:0;background:var(--codebg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;user-select:text;touch-action:auto}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+p code,h2 code,.opt code,h4 code{background:var(--codebg);padding:1px 5px;border-radius:6px;overflow-wrap:anywhere}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:50px;padding:11px 14px;border-radius:16px;border:2px solid var(--line);background:none;font-weight:700;font-size:16px;line-height:1.35;display:flex;gap:10px;align-items:center}
+.opt::before{content:attr(data-k);flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--pri-ink)}
+.opt.right{background:var(--okbg);border-color:var(--ok)}
+.opt.right::before{content:"✓";background:var(--ok);color:#fff}
+.opt.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.opt.wrong::before{content:"✗";background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.ex,.body{margin:0;font-size:17px}
+.ex{color:var(--mute)}
+.verdict{font-weight:900;margin-right:4px;color:var(--ink)}
+.why{background:var(--soft);border-radius:16px;padding:12px 14px;margin:0;font-size:16px}
+.why b{display:block;color:var(--pri-ink);font-size:14px;font-weight:900}
+.reveal,.plain{min-height:48px;border-radius:16px;border:2px dashed var(--line);background:none;font-weight:800;padding:0 16px}
+.plain{border-style:solid}
+.gen,.quiz{min-height:50px;border-radius:16px;border:0;background:var(--pri);color:#fff;font-weight:800;padding:0 18px;font-size:16px}
+.gen:disabled,.quiz:disabled{opacity:.6;cursor:default}
+.ans{display:grid;gap:8px;padding:14px;border-radius:16px;background:var(--okbg)}
+.ans[hidden]{display:none}
+.link{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--pri-ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;align-self:flex-start}
+.acts{display:flex;gap:10px;margin-top:auto;padding-top:4px}
+.act{flex:1;min-height:50px;border-radius:16px;border:2px solid var(--line);background:none;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px}
+.act svg{width:20px;height:20px}
+.act.yes{background:var(--okbg);border-color:var(--ok)}
+.stamp{position:absolute;top:18px;font-weight:900;font-size:15px;padding:6px 12px;border-radius:12px;pointer-events:none;transform:rotate(var(--r))}
+.s-yes{left:16px;background:var(--ok);color:#fff;--r:-8deg;opacity:clamp(0,var(--p,0)*1.4,1)}
+.s-no{right:16px;background:var(--mute);color:var(--card);--r:8deg;opacity:clamp(0,var(--p,0)*-1.4,1)}
+.from{font-size:13px;font-weight:800;color:var(--pri-ink);background:var(--soft);padding:4px 10px;border-radius:99px}
+.intro h2{font-size:clamp(26px,7vw,34px)}
+.how{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.how li{display:flex;gap:12px;align-items:center;font-weight:700}
+.how b{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--pri-ink);font-size:20px}
+.pane{max-width:640px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom))}
+.pane h3{font-size:22px;margin:24px 0 10px;font-weight:900}
+.pane h3:first-child{margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
+.stat b{display:block;font-size:24px;font-weight:900;line-height:1.1;color:var(--pri-ink)}
+.stat span{font-size:13px;color:var(--mute);font-weight:700}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.trow .nm{font-weight:800;display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--cc)}
+.meter{grid-column:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--pri);border-radius:4px}
+.sw{grid-row:1/3;grid-column:2;width:56px;height:32px;border-radius:16px;border:0;background:var(--line);position:relative}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw[aria-pressed=true]{background:var(--ok)}
+.sw[aria-pressed=true]::after{left:27px}
+.sitem{background:var(--card);border-radius:18px;padding:16px;display:grid;gap:10px;margin-bottom:10px;border-left:6px solid var(--cc)}
+.sitem h4{margin:0;font-size:17px;line-height:1.3}
+.sitem .ans{padding:10px 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.filters button{flex:none;min-height:40px;border-radius:20px;border:2px solid var(--line);background:none;padding:0 14px;font-weight:800;font-size:14px}
+.filters button[aria-pressed=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.note{color:var(--mute);font-size:15px}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,calc(100% + 60px));background:var(--ink);color:var(--card);border-radius:16px;padding:6px 6px 6px 16px;display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;transition:transform .22s;max-width:calc(100% - 24px);z-index:5}
+#toast.on{transform:translate(-50%,0)}
+#toast button{background:#ffd36e;color:#2d2a3e;border:0;border-radius:12px;min-height:40px;padding:0 14px;font-weight:900}
+#toast button[hidden]{display:none}
+/* topic colours */
+[data-t=py]{--chip:light-dark(#ffe9a8,#5a4a1c);--cc:#ffc93c}
+[data-t=sql]{--chip:light-dark(#cdeffd,#1d4656);--cc:#4cc3f0}
+[data-t=ml]{--chip:light-dark(#ffd8e8,#5a2740);--cc:#ff7eb0}
+[data-t=ai]{--chip:light-dark(#e4dcff,#3d3366);--cc:#9b8cff}
+[data-t=stats]{--chip:light-dark(#d6f5d2,#264a2a);--cc:#6fd17a}
+[data-t=bi]{--chip:light-dark(#ffe2cc,#5a3920);--cc:#ffa45c}
+[data-t=terms]{--chip:light-dark(#d9e7ff,#26385e);--cc:#6f9dff}
+[data-t=career]{--chip:light-dark(#f4dcff,#4d2b5e);--cc:#d18cf5}
+[data-t=events]{--chip:light-dark(#cbf4ea,#1f4b42);--cc:#3ccfae}
+[data-t=news]{--chip:light-dark(#ffdcd5,#5a2b25);--cc:#ff8a73}
+[data-t=start]{--chip:var(--soft);--cc:var(--pri)}
+@media(max-width:420px){.tab{padding:0 9px;font-size:14px}.brand span{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><i></i><span>Swipe Study</span></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-quiz" aria-selected="true">Quiz</button>
+    <button class="tab" role="tab" id="t-read" aria-selected="false">Read</button>
+    <button class="tab" role="tab" id="t-saved" aria-selected="false">Saved <span id="nsaved">0</span></button>
+    <button class="tab" role="tab" id="t-you" aria-selected="false">You</button>
+  </div>
+</header>
+<main id="main">
+  <section class="view feed" id="quiz" aria-label="Quiz feed"></section>
+  <section class="view feed" id="read" aria-label="Reading feed" hidden></section>
+  <section class="view" id="saved" hidden><div class="pane"><h3>Saved for review</h3><div class="filters" id="sfilt"></div><div id="slist"></div></div></section>
+  <section class="view" id="you" hidden><div class="pane" id="ypane"></div></section>
+</main>
+<div id="toast" role="status" aria-live="polite"><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
+<script src="cards.js"></script>
+<script src="read.js"></script>
+<script>
+{
+const TOPICS={py:"Python",sql:"SQL",ml:"ML modelling",ai:"GenAI & agents",stats:"Statistics",bi:"Power BI & dashboards",terms:"Industry terms",news:"News",career:"Career",events:"Events & workshops"};
+const QTOPICS=["py","sql","ml","ai","stats","bi","terms"];
+const NEWS_AS_OF="December 5, 2026";
+const KEY="swipestudy.v1";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,"<code>$1</code>");
+const paras=s=>String(s||"").split(/\n\n+/).map(p=>`<p class="body">${fmt(p)}</p>`).join("");
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ICON={no:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',yes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>'};
+const isRead=c=>c.kind==="info"||c.kind==="read";
+const okUrl=u=>typeof u==="string"&&/^https:\/\//.test(u);
+
+const fresh=()=>({v:1,ts:0,w:{},off:{},saved:[],gone:[],seen:{},ans:{n:0,ok:0},gen:[],intro:false,introR:false});
+let S=fresh();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(fresh(),JSON.parse(raw))}catch(e){}
+
+let ALL=[],BY={};
+function index(){
+  ALL=(window.CARDS||[]).map((c,i)=>Object.assign({id:"s"+i},c))
+    .concat((window.READS||[]).map((c,i)=>Object.assign({id:"r"+i},c)))
+    .concat(S.gen);
+  BY={};for(const c of ALL)BY[c.id]=c;
+}
+index();
+
+/* ---------- persistence ---------- */
+let ref=null,writing=false,again=false,wt=0;
+function persist(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(wt);wt=setTimeout(push,1500)}
+async function push(){
+  if(!ref)return;if(writing){again=true;return}
+  writing=true;try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){if(e&&e.code==="invalid_argument")ref=null}
+  writing=false;if(again){again=false;push()}
+}
+async function remote(){
+  try{
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(!db||!user)return;const id=await user.id();if(!id)return;
+    const r=db.doc("data/users/"+id+"/state");
+    const snap=await Promise.race([r.get(),new Promise((_,j)=>setTimeout(()=>j({code:"timeout"}),10000))]);
+    ref=r;
+    if(snap.exists){const d=snap.data();
+      if(d&&d.ts>S.ts){S=Object.assign(fresh(),JSON.parse(JSON.stringify(d)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}index();rebuildAll();counts();return}}
+    if(S.ts)push();
+  }catch(e){}
+}
+
+/* ---------- cards ---------- */
+const weight=t=>S.w[t]??1;
+function cardHTML(c){
+  const read=isRead(c);
+  const label=c.sub==="News"?`News · ${esc(c.d||"")}`:esc(c.sub||(read?"Read":c.o?"Quiz":"Flashcard"));
+  let h=`<span class="stamp s-yes">Save</span><span class="stamp s-no">Not for me</span><div class="top"><span class="chip">${esc(TOPICS[c.t]||c.t)}</span><span class="kind">${label}</span>${c.g?'<span class="kind">· made for you</span>':""}</div><h2>${fmt(String(c.q).replace(/^Flashcard:\s*/,""))}</h2>`;
+  if(read){
+    h+=paras(c.a);
+    if(c.c)h+=`<pre><code>${esc(c.c)}</code></pre>`;
+    if(c.x)h+=`<p class="why"><b>Why it matters</b>${fmt(c.x)}</p>`;
+    if(okUrl(c.u))h+=`<a class="link" href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.l||"Open link")} ↗</a>`;
+    if(c.k&&c.k.length)h+=`<button class="quiz" data-quiz>Quiz me on this</button>`;
+  }else{
+    if(c.c)h+=`<pre><code>${esc(c.c)}</code></pre>`;
+    if(c.o)h+=`<div class="opts">${c.o.map((o,i)=>`<button class="opt" data-i="${i}" data-k="${"ABCDE"[i]||i+1}">${fmt(o)}</button>`).join("")}</div><p class="ex" hidden></p>`;
+    else h+=`<button class="reveal">Show answer</button><div class="ans" hidden><p class="body"><b>${fmt(c.a)}</b></p>${c.x?`<p class="ex">${fmt(c.x)}</p>`:""}</div>`;
+  }
+  h+=`<div class="acts"><button class="act no" data-act="skip">${ICON.no}Not for me</button><button class="act yes" data-act="save">${ICON.yes}Save</button></div>`;
+  return h;
+}
+function slotFor(c,from){
+  const s=document.createElement("div");s.className="slot";s.dataset.id=c.id;
+  s.innerHTML=`<article class="card" data-t="${esc(c.t)}" tabindex="-1">${cardHTML(c)}</article>`;
+  if(from){const f=document.createElement("span");f.className="from";f.textContent="Quiz on: "+from;s.querySelector(".top").prepend(f)}
+  return s;
+}
+function simpleSlot(id,html){const s=document.createElement("div");s.className="slot";s.dataset.id=id;s.innerHTML=`<article class="card${id.startsWith("intro")?" intro":""}" data-t="start">${html}</article>`;return s}
+const INTRO={
+  quiz:`<span class="stamp s-yes">Let's go</span><span class="stamp s-no">Let's go</span><div class="top"><span class="chip">Start here</span></div><h2>Scroll to learn, swipe to train your feed.</h2><ul class="how"><li><b>↕</b>Swipe up for the next card</li><li><b>←</b>Swipe left if it's not relevant. You'll see fewer like it.</li><li><b>→</b>Swipe right to save it for review</li><li><b>✓</b>Tap an answer to check yourself</li></ul><p class="ex">Questions are tuned to Toronto data analyst and AI analyst jobs on Indeed. Want to read instead of being quizzed? Open the Read tab.</p><div class="acts"><button class="act yes" data-act="intro">Start swiping</button></div>`,
+  read:`<span class="stamp s-yes">Let's go</span><span class="stamp s-no">Let's go</span><div class="top"><span class="chip">Start here</span></div><h2>Read, no quizzes. Unless you want one.</h2><ul class="how"><li><b>≡</b>News for data and AI jobs, with links to the source</li><li><b>i</b>Explainers for the terms in your target job postings</li><li><b>?</b>Tap "Quiz me on this" to go deeper on any explainer</li></ul><p class="ex">News here is current as of ${NEWS_AS_OF}. The app can't fetch news by itself, so ask Claude in your Studying project to refresh it.</p><div class="acts"><button class="act yes" data-act="intro">Start reading</button></div>`
+};
+
+/* ---------- feeds ---------- */
+function makeFeed(kind){
+  const el=document.getElementById(kind);
+  const F={el,kind,genOffered:false};
+  const introKey=kind==="quiz"?"intro":"introR";
+  F.cur=()=>Math.round(el.scrollTop/Math.max(1,el.clientHeight));
+  F.inFeed=()=>new Set([...el.children].map(s=>s.dataset.id));
+  F.candidates=()=>{const f=F.inFeed(),g=new Set(S.gone),sv=new Set(S.saved);
+    return ALL.filter(c=>(kind==="read")===isRead(c)&&!S.off[c.t]&&!g.has(c.id)&&!sv.has(c.id)&&!f.has(c.id))};
+  F.pick=()=>{
+    const cs=F.candidates();if(!cs.length)return null;
+    const lastS=el.lastElementChild,last=lastS&&BY[lastS.dataset.id];
+    let tot=0;const ws=cs.map(c=>{
+      let w=weight(c.t);const n=S.seen[c.id]||0;
+      if(kind==="read"&&c.t==="news"&&!n)w*=6;
+      w*=n?1/(1+3*n):1;if(last&&last.t===c.t)w*=.35;tot+=w;return w});
+    let r=Math.random()*tot;for(let i=0;i<cs.length;i++){r-=ws[i];if(r<=0)return cs[i]}
+    return cs[cs.length-1];
+  };
+  F.fill=()=>{
+    let guard=0;
+    while(el.children.length-F.cur()-1<5&&guard++<12){
+      if(kind==="quiz"&&!F.genOffered&&F.candidates().filter(c=>!S.seen[c.id]).length<6&&el.children.length>3){F.genOffered=true;el.appendChild(simpleSlot("gen",`<div class="top"><span class="chip">Fresh cards</span></div><h2>You've been through most of the deck.</h2><p class="body">Claude can write 10 new questions based on what you saved and skipped.</p><button class="gen" data-gen>Make 10 new cards</button><p class="ex" data-gmsg>Or keep scrolling to revisit cards you've seen.</p>`));continue}
+      const c=F.pick();
+      if(!c){if(!el.querySelector('[data-id="end"]'))el.appendChild(simpleSlot("end",kind==="quiz"?`<h2>That's everything in your topics.</h2><p class="body">Turn more topics on in You, or make new cards.</p><button class="gen" data-gen>Make 10 new cards</button><p class="ex" data-gmsg></p>`:`<h2>You've read everything for now.</h2><p class="body">Saved posts are in the Saved tab. Ask Claude in your Studying project for fresh news and explainers.</p>`));break}
+      el.appendChild(slotFor(c));
+    }
+  };
+  F.rebuild=()=>{el.innerHTML="";F.genOffered=false;if(!S[introKey])el.appendChild(simpleSlot("intro-"+kind,INTRO[kind]));F.fill();el.scrollTop=0};
+  let st=0;
+  el.addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{
+    const s=el.children[F.cur()];
+    if(s&&BY[s.dataset.id]&&!s.dataset.seen){s.dataset.seen=1;S.seen[s.dataset.id]=(S.seen[s.dataset.id]||0)+1;persist()}
+    F.fill();
+  },120)},{passive:true});
+  return F;
+}
+const FEEDS={quiz:makeFeed("quiz"),read:makeFeed("read")};
+const feedOf=slot=>FEEDS[slot.parentElement&&slot.parentElement.id];
+function rebuildAll(){FEEDS.quiz.rebuild();FEEDS.read.rebuild()}
+
+/* ---------- actions ---------- */
+let undoFn=null,tt=0;
+function toast(msg,undo){$("#tmsg").textContent=msg;undoFn=undo||null;$("#tundo").hidden=!undo;$("#toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("#toast").classList.remove("on"),3200)}
+$("#tundo").onclick=()=>{if(undoFn)undoFn();undoFn=null;$("#toast").classList.remove("on")};
+function act(slot,kind){
+  const F=feedOf(slot);if(!F)return;
+  const card=slot.querySelector(".card"),id=slot.dataset.id,dir=kind==="skip"?-1:1;
+  const done=()=>{
+    const at=[...F.el.children].indexOf(slot);slot.remove();
+    if(id.startsWith("intro")){S[F.kind==="quiz"?"intro":"introR"]=true;persist();F.fill();return}
+    const c=BY[id];if(!c){F.fill();return}
+    const prevW=weight(c.t);
+    const restore=()=>{const s=slotFor(c);F.el.insertBefore(s,F.el.children[at]||null);s.scrollIntoView({block:"start"})};
+    if(kind==="save"){
+      S.saved=[id,...S.saved.filter(x=>x!==id)];S.w[c.t]=Math.min(3,prevW*1.1);
+      toast("Saved for review",()=>{S.saved=S.saved.filter(x=>x!==id);S.w[c.t]=prevW;restore();persist();counts()});
+    }else{
+      S.gone.push(id);S.w[c.t]=Math.max(.15,prevW*.75);
+      toast(`Fewer ${TOPICS[c.t]} posts`,()=>{S.gone=S.gone.filter(x=>x!==id);S.w[c.t]=prevW;restore();persist()});
+    }
+    persist();counts();F.fill();
+  };
+  if(RM){done();return}
+  card.style.transition="transform .26s ease-in, opacity .26s";
+  card.style.transform=`translateX(${dir*120}vw) rotate(${dir*18}deg)`;card.style.opacity="0";
+  setTimeout(done,260);
+}
+function answer(card,c,i){
+  if(card.dataset.done)return;card.dataset.done=1;const ok=i===c.a;
+  card.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;if(j===c.a)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
+  const ex=card.querySelector(".ex");ex.hidden=false;ex.innerHTML=`<span class="verdict">${ok?"Nice one!":"Not quite."}</span>${fmt(c.x||"")}`;
+  S.ans.n++;if(ok)S.ans.ok++;persist();
+}
+function textOf(q){return [q.q,q.c,q.x,...(q.o||[]),typeof q.a==="string"?q.a:""].join(" ").toLowerCase()}
+async function quizMe(slot,btn){
+  const c=BY[slot.dataset.id];if(!c||!c.k)return;const F=feedOf(slot);
+  btn.disabled=true;btn.textContent="Finding questions…";
+  const ks=c.k.map(k=>k.toLowerCase()),g=new Set(S.gone),f=F.inFeed();
+  let m=ALL.filter(q=>!isRead(q)&&!g.has(q.id)&&!f.has(q.id)&&ks.some(k=>textOf(q).includes(k)));
+  m.sort((a,b)=>((S.seen[a.id]||0)-(S.seen[b.id]||0))||Math.random()-.5);m=m.slice(0,3);
+  if(m.length<3){
+    const made=await genCards(`Write ${3-m.length} multiple-choice quiz questions that test understanding of this explainer. Title: ${JSON.stringify(c.q)}. Text: ${JSON.stringify(c.a)}. Use topic code ${JSON.stringify(QTOPICS.includes(c.t)?c.t:"terms")}.`,3-m.length);
+    if(made.ok)m=m.concat(made.cards);
+  }
+  if(!m.length){btn.disabled=false;btn.textContent="Quiz me on this";toast("No quiz for this one yet");return}
+  const label=c.q.length>40?c.q.slice(0,38)+"…":c.q;
+  let after=slot;for(const q of m){const s=slotFor(q,label);after.after(s);after=s}
+  btn.textContent=`${m.length} questions below ↓`;
+  setTimeout(()=>F.el.scrollTo({top:(F.cur()+1)*F.el.clientHeight,behavior:RM?"auto":"smooth"}),150);
+}
+$("#main").addEventListener("click",e=>{
+  if(dragged){e.preventDefault();e.stopPropagation();return}
+  const slot=e.target.closest(".slot");if(!slot)return;const c=BY[slot.dataset.id];const card=slot.querySelector(".card");
+  const a=e.target.closest("[data-act]");
+  if(a){act(slot,a.dataset.act==="intro"?"save":a.dataset.act);return}
+  const q=e.target.closest("[data-quiz]");if(q){quizMe(slot,q);return}
+  const o=e.target.closest(".opt");if(o&&c){answer(card,c,+o.dataset.i);return}
+  const r=e.target.closest(".reveal");if(r){r.hidden=true;card.querySelector(".ans").hidden=false;return}
+  const g=e.target.closest("[data-gen]");if(g)generate(g,slot.querySelector("[data-gmsg]"));
+},true);
+
+/* ---------- swipe ---------- */
+let D=null,dragged=false;
+$("#main").addEventListener("pointerdown",e=>{
+  const card=e.target.closest(".feed .card");if(!card||e.button>0||e.target.closest("pre,a"))return;
+  D={x:e.clientX,y:e.clientY,card,mode:null,pid:e.pointerId,dx:0};dragged=false;
+});
+addEventListener("pointermove",e=>{
+  if(!D||e.pointerId!==D.pid)return;
+  const dx=e.clientX-D.x,dy=e.clientY-D.y;
+  if(!D.mode){
+    if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.3){D.mode="h";try{D.card.setPointerCapture(D.pid)}catch(_){}}
+    else if(Math.abs(dy)>10){D=null;return}else return;
+  }
+  D.dx=dx;dragged=true;
+  D.card.style.transform=`translateX(${dx}px) rotate(${dx/26}deg)`;
+  D.card.style.setProperty("--p",Math.max(-1,Math.min(1,dx/110)));
+});
+function up(e){
+  if(!D||e.pointerId!==D.pid)return;
+  const {card,mode,dx}=D;D=null;if(mode!=="h")return;
+  setTimeout(()=>{dragged=false},0);
+  if(Math.abs(dx)>95){act(card.closest(".slot"),dx>0?"save":"skip");return}
+  card.style.transition="transform .2s";card.style.transform="";card.style.setProperty("--p",0);
+  setTimeout(()=>{card.style.transition=""},220);
+}
+addEventListener("pointerup",up);addEventListener("pointercancel",up);
+let view="quiz";
+addEventListener("keydown",e=>{
+  const F=FEEDS[view];if(!F)return;const s=F.el.children[F.cur()];if(!s)return;
+  if(e.key==="ArrowRight"){e.preventDefault();act(s,"save")}
+  else if(e.key==="ArrowLeft"){e.preventDefault();act(s,"skip")}
+  else if(e.key==="ArrowDown"||e.key==="j"){e.preventDefault();F.el.scrollTo({top:(F.cur()+1)*F.el.clientHeight,behavior:RM?"auto":"smooth"})}
+  else if(e.key==="ArrowUp"||e.key==="k"){e.preventDefault();F.el.scrollTo({top:Math.max(0,F.cur()-1)*F.el.clientHeight,behavior:RM?"auto":"smooth"})}
+});
+
+/* ---------- Claude-written cards ---------- */
+const PROFILE=`Learner: BSc from University of Toronto, math and statistics tutor, aiming for entry-level data analyst, data science and AI analyst roles in Toronto (banking, health tech). Postings ask for SQL (window functions, CTEs, stored procedures), Python (pandas, NumPy, PySpark), Power BI and DAX, statistics, machine learning with scikit-learn, and LLM basics (RAG, prompt engineering, agents, evaluation).
+Topic codes: py=Python, sql=SQL, ml=ML modelling, ai=GenAI & agents, stats=Statistics, bi=Power BI & dashboards, terms=industry terms.`;
+const FORMAT=`Be technically accurate. Return ONLY a JSON array. Each item: {"t": topic code, "q": short question (max 140 chars), "c": optional short code snippet or omit, "o": exactly 4 short options, "a": 0-based index of the correct option, "x": 1-2 sentence explanation}.`;
+let busy=false;
+async function genCards(task,max){
+  if(busy)return{ok:false,msg:"Already writing cards."};busy=true;
+  try{
+    const sample=await claude.use("sample");
+    if(!sample)return{ok:false,msg:"New cards aren't available in this view."};
+    const out=await sample.json(`You write study cards for a mobile swipe-to-learn app.\n${PROFILE}\n${task}\n${FORMAT}`,{modelTier:"default",cache:false});
+    const arr=Array.isArray(out)?out:(out&&Array.isArray(out.cards)?out.cards:[]);const now=Date.now();
+    const good=arr.filter(c=>c&&QTOPICS.includes(c.t)&&typeof c.q==="string"&&Array.isArray(c.o)&&c.o.length>=2&&c.o.length<=5&&c.o.every(o=>typeof o==="string")&&Number.isInteger(c.a)&&c.a>=0&&c.a<c.o.length).slice(0,max)
+      .map((c,i)=>({id:"g"+now+"_"+i,g:1,t:c.t,q:c.q.slice(0,300),c:typeof c.c==="string"&&c.c.trim()?c.c.slice(0,600):undefined,o:c.o.map(o=>o.slice(0,160)),a:c.a,x:typeof c.x==="string"?c.x.slice(0,500):""}));
+    if(!good.length)return{ok:false,msg:"Claude didn't return usable cards. Try again in a moment."};
+    S.gen=S.gen.concat(good).slice(-250);index();persist();
+    return{ok:true,cards:good};
+  }catch(e){return{ok:false,msg:e&&e.code==="rate_limited"?"Too many requests. Try again in a minute.":e&&e.code==="not_granted"?"New cards aren't available here.":"Something went wrong making cards. Try again later."}}
+  finally{busy=false}
+}
+async function generate(btn,msg){
+  const say=t=>{if(msg)msg.textContent=t};
+  btn.disabled=true;const old=btn.textContent;btn.textContent="Writing cards…";say("");
+  const wts=Object.fromEntries(QTOPICS.map(t=>[t,+weight(t).toFixed(2)]));
+  const off=QTOPICS.filter(t=>S.off[t]);
+  const liked=S.saved.slice(0,12).map(id=>BY[id]&&BY[id].q).filter(Boolean);
+  const skipped=S.gone.slice(-12).map(id=>BY[id]&&BY[id].q).filter(Boolean);
+  const avoid=ALL.filter(c=>!isRead(c)).slice(-80).map(c=>c.q);
+  const r=await genCards(`Interest weights (higher means show more): ${JSON.stringify(wts)}. Do not use these topics: ${JSON.stringify(off)}.
+Cards they saved (more like these): ${JSON.stringify(liked)}
+Cards they skipped as not relevant (fewer like these): ${JSON.stringify(skipped)}
+Do not repeat these existing questions: ${JSON.stringify(avoid)}
+Write 10 new multiple-choice cards, mixing beginner and interview-level difficulty.`,10);
+  btn.disabled=false;btn.textContent=old;
+  if(!r.ok){say(r.msg);return}
+  say(`Added ${r.cards.length} new cards. Swipe up.`);toast(`${r.cards.length} new cards added`);
+  const Q=FEEDS.quiz;Q.genOffered=false;const s=btn.closest(".slot");if(s&&s.dataset.id==="end")s.remove();Q.fill();
+}
+
+/* ---------- saved ---------- */
+let sf="all";
+function savedBody(c){
+  if(isRead(c))return `${paras(c.a)}${c.c?`<pre><code>${esc(c.c)}</code></pre>`:""}${c.x?`<p class="why"><b>Why it matters</b>${fmt(c.x)}</p>`:""}${okUrl(c.u)?`<a class="link" href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.l||"Open link")} ↗</a>`:""}`;
+  return `${c.c?`<pre><code>${esc(c.c)}</code></pre>`:""}<div class="ans"><p class="body"><b>${fmt(c.o?c.o[c.a]:c.a)}</b></p>${c.x?`<p class="ex">${fmt(c.x)}</p>`:""}</div>`;
+}
+function renderSaved(){
+  const items=S.saved.map(id=>BY[id]).filter(Boolean);
+  const ts=[...new Set(items.map(c=>c.t))];if(sf!=="all"&&!ts.includes(sf))sf="all";
+  $("#sfilt").innerHTML=items.length?[["all","All"],...ts.map(t=>[t,TOPICS[t]])].map(([k,l])=>`<button data-f="${k}" aria-pressed="${sf===k}">${esc(l)}</button>`).join(""):"";
+  const show=items.filter(c=>sf==="all"||c.t===sf);
+  $("#slist").innerHTML=show.length?show.map(c=>`<div class="sitem" data-t="${esc(c.t)}"><div class="top"><span class="chip">${esc(TOPICS[c.t])}</span>${c.sub?`<span class="kind">${esc(c.sub)}</span>`:""}</div><h4>${fmt(c.q)}</h4>${savedBody(c)}<div class="row"><button class="plain" data-rm="${esc(c.id)}">Remove</button></div></div>`).join(""):`<p class="empty">Nothing saved yet. Swipe right on a card to keep it here.</p>`;
+}
+$("#saved").addEventListener("click",e=>{
+  const f=e.target.closest("[data-f]");if(f){sf=f.dataset.f;renderSaved();return}
+  const r=e.target.closest("[data-rm]");if(r){const id=r.dataset.rm;S.saved=S.saved.filter(x=>x!==id);persist();counts();renderSaved();toast("Removed from saved",()=>{S.saved=[id,...S.saved];persist();counts();renderSaved()})}
+});
+
+/* ---------- you ---------- */
+let armed=false;
+function renderYou(){
+  const pct=S.ans.n?Math.round(100*S.ans.ok/S.ans.n)+"%":"–";
+  $("#ypane").innerHTML=`<h3>Your progress</h3>
+  <div class="stats"><div class="stat"><b>${S.ans.n}</b><span>answered</span></div><div class="stat"><b>${pct}</b><span>correct</span></div><div class="stat"><b>${S.saved.length}</b><span>saved</span></div><div class="stat"><b>${S.gone.length}</b><span>skipped</span></div></div>
+  <h3>What your feeds show</h3>
+  <p class="note">Bars grow when you save a topic and shrink when you swipe it away. Turn a topic off to hide it completely.</p>
+  ${Object.keys(TOPICS).map(t=>`<div class="trow" data-t="${t}"><span class="nm"><i class="dot"></i>${esc(TOPICS[t])}</span><button class="sw" data-sw="${t}" aria-pressed="${!S.off[t]}" aria-label="Show ${esc(TOPICS[t])}"></button><div class="meter"><i style="width:${Math.round(Math.min(3,weight(t))/3*100)}%"></i></div></div>`).join("")}
+  <h3>More cards</h3>
+  <p class="note">${ALL.filter(c=>!isRead(c)).length} quiz cards and ${ALL.filter(isRead).length} reads. ${S.gen.length} cards were written for you by Claude. News is current as of ${NEWS_AS_OF}.</p>
+  <div class="row"><button class="gen" data-gen>Make 10 new quiz cards</button></div><p class="ex" data-gmsg></p>
+  <h3>Put it on your home screen</h3>
+  <p class="body"><b>iPhone:</b> open this page in Safari, tap Share, then Add to Home Screen.<br><b>Android:</b> open it in Chrome, tap the ⋮ menu, then Add to Home screen.</p>
+  <p class="note">Your saves and preferences sync to your Claude account when you're signed in, and are also kept on this device.</p>
+  <h3>Start over</h3>
+  <div class="row"><button class="plain" id="reset">${armed?"Tap again to reset everything":"Reset what the feed learned"}</button><button class="plain" id="unskip">Bring back skipped cards</button></div>
+  <p class="note">Built from your Indeed resume and current Toronto postings for data analyst and AI analyst roles.</p>`;
+}
+$("#you").addEventListener("click",e=>{
+  const s=e.target.closest("[data-sw]");if(s){const t=s.dataset.sw;S.off[t]=!S.off[t];persist();renderYou();rebuildAll();return}
+  const g=e.target.closest("[data-gen]");if(g){generate(g,$("#ypane [data-gmsg]"));return}
+  if(e.target.closest("#unskip")){const n=S.gone.length;S.gone=[];persist();renderYou();rebuildAll();toast(`${n} cards back in your feeds`);return}
+  if(e.target.closest("#reset")){if(!armed){armed=true;renderYou();setTimeout(()=>{armed=false;if(!$("#you").hidden)renderYou()},4000);return}
+    armed=false;const gen=S.gen;S=fresh();S.gen=gen;S.intro=true;S.introR=true;persist();renderYou();counts();rebuildAll();toast("Feeds reset")}
+});
+
+/* ---------- tabs ---------- */
+function counts(){$("#nsaved").textContent=S.saved.length}
+function show(v){
+  view=v;
+  for(const k of ["quiz","read","saved","you"]){$("#"+k).hidden=k!==v;$("#t-"+k).setAttribute("aria-selected",k===v)}
+  if(v==="saved")renderSaved();if(v==="you")renderYou();if(FEEDS[v])FEEDS[v].fill();
+}
+for(const k of ["quiz","read","saved","you"])$("#t-"+k).onclick=()=>show(k);
+
+counts();rebuildAll();
+if(window.claude&&claude.use)remote();
+}
+</script>
+</body>
+</html>
